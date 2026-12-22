@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..array_types import NumericArray
+from array_type import NumericArray
+
 from ..value_type import AssignmentValueType
 from .mixin import (
     AssignmentMatrixFunctionMixin,

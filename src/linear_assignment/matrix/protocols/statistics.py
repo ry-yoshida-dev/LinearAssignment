@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from ...array_types import NumericArray
+from array_type import NumericArray
+
 from .backing import AssignmentMatrixBacking
 
 

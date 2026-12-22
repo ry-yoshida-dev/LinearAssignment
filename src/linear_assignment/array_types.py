@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, TypeAlias
+from typing import Any
 
 import numpy as np
-from numpy.typing import NDArray
+from array_type import IntegerArray
 
-NumericDType: TypeAlias = np.integer[Any] | np.floating[Any]
-NumericArray: TypeAlias = NDArray[NumericDType]
-BoolArray: TypeAlias = NDArray[np.bool_]
-IndexArray: TypeAlias = NDArray[np.integer[Any]]
-AssignmentPairIndices: TypeAlias = tuple[IndexArray, IndexArray]
+type NumericDType = np.integer[Any] | np.floating[Any]
+type AssignmentPairIndices = tuple[IntegerArray, IntegerArray]

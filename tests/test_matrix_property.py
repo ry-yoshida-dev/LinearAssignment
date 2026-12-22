@@ -6,9 +6,9 @@ from typing import cast
 
 import numpy as np
 import pytest
+from array_type import NumericArray
 
 from linear_assignment import AssignmentMatrix, AssignmentValueType
-from linear_assignment.array_types import NumericArray
 
 
 class TestAssignmentMatrixProperty:

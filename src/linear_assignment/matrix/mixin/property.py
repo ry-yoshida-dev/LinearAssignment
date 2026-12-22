@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from ...array_types import NumericArray
+from array_type import NumericArray
+
 from ...value_type import AssignmentValueType
 from ..protocols import AssignmentMatrixBacking
 

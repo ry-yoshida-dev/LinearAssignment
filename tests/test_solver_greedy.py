@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import IntegerArray
 
 from linear_assignment import (
     AssignmentMatrix,
     AssignmentSolverMethod,
     AssignmentValueType,
 )
-from linear_assignment.array_types import IndexArray
 from linear_assignment.solvers.greedy import GreedyAssignmentSolver
 from tests.helpers import assert_valid_assignment, assignment_index_pairs
 
@@ -57,7 +57,7 @@ class TestGreedyAssignmentSolver:
         assert assignment_index_pairs(rows, cols) == {(0, 1), (1, 0)}
 
     def test_select_greedy_matches_static(self) -> None:
-        sorted_indices: IndexArray = np.array([1, 0, 3, 2], dtype=np.int64)
+        sorted_indices: IntegerArray = np.array([1, 0, 3, 2], dtype=np.int64)
         rows, cols = GreedyAssignmentSolver._select_greedy_matches(  # pyright: ignore[reportPrivateUsage]
             sorted_indices, num_rows=2, num_cols=2
         )

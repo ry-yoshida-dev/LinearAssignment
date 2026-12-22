@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+from array_type import NumericArray
 
-from ...array_types import NumericArray
 from ..protocols import AssignmentMatrixBacking
 
 if TYPE_CHECKING:

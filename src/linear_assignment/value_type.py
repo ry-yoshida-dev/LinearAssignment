@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from enum import Enum
 
-from .array_types import BoolArray, NumericArray
+from array_type import BoolArray, NumericArray
 
 
 class AssignmentValueType(Enum):

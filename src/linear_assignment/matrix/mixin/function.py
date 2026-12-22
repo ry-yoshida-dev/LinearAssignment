@@ -6,8 +6,9 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
 import numpy as np
+from array_type import BoolArray, IntegerArray, NumericArray
 
-from ...array_types import AssignmentPairIndices, BoolArray, IndexArray, NumericArray
+from ...array_types import AssignmentPairIndices
 from ...value_type import AssignmentValueType
 from ..protocols import AssignmentMatrixBacking
 
@@ -176,8 +177,8 @@ class AssignmentMatrixFunctionMixin(AssignmentMatrixBacking):
 
     def filter_assignment_by_threshold(
         self,
-        row_indices: IndexArray,
-        col_indices: IndexArray,
+        row_indices: IntegerArray,
+        col_indices: IntegerArray,
         threshold: float,
     ) -> AssignmentPairIndices:
         """
@@ -189,9 +190,9 @@ class AssignmentMatrixFunctionMixin(AssignmentMatrixBacking):
 
         Parameters
         ----------
-        row_indices : IndexArray
+        row_indices : IntegerArray
             Row indices from an assignment solver.
-        col_indices : IndexArray
+        col_indices : IntegerArray
             Column indices aligned with ``row_indices``.
         threshold : float
             Threshold applied to assigned cell values.

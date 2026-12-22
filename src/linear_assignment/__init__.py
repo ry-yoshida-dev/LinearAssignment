@@ -1,10 +1,6 @@
-from .array_types import (
-    AssignmentPairIndices,
-    BoolArray,
-    IndexArray,
-    NumericArray,
-    NumericDType,
-)
+from array_type import BoolArray, IntegerArray, NumericArray
+
+from .array_types import AssignmentPairIndices, NumericDType
 from .matrix import AssignmentMatrix
 from .method import AssignmentSolverMethod
 from .solver import AssignmentSolver
@@ -17,7 +13,7 @@ __all__ = [
     "AssignmentMatrix",
     "AssignmentPairIndices",
     "BoolArray",
-    "IndexArray",
+    "IntegerArray",
     "NumericArray",
     "NumericDType",
 ]

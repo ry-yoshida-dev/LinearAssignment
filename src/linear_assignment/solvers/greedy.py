@@ -1,8 +1,9 @@
 from importlib import import_module
 
 import numpy as np
+from array_type import IntegerArray
 
-from ..array_types import AssignmentPairIndices, IndexArray
+from ..array_types import AssignmentPairIndices
 from ..matrix import AssignmentMatrix
 from ..method import AssignmentSolverMethod
 from ..solver import AssignmentSolver
@@ -52,7 +53,7 @@ class GreedyAssignmentSolver(AssignmentSolver):
     @staticmethod
     @njit(cache=True)  # type: ignore[untyped-decorator]  # pyright: ignore[reportUntypedFunctionDecorator]  # numba ships no type stubs
     def _select_greedy_matches(
-        sorted_indices: IndexArray,
+        sorted_indices: IntegerArray,
         num_rows: int,
         num_cols: int,
     ) -> AssignmentPairIndices:
@@ -61,7 +62,7 @@ class GreedyAssignmentSolver(AssignmentSolver):
 
         Parameters
         ----------
-        sorted_indices: IndexArray
+        sorted_indices: IntegerArray
             The sorted indices of the matrix.
         num_rows: int
             The number of rows in the matrix.

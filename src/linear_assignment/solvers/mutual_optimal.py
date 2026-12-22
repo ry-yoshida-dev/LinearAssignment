@@ -1,10 +1,11 @@
 from typing import cast
 
 import numpy as np
+from array_type import IntegerArray
 from scipy.sparse import csr_matrix  # type: ignore
 from scipy.sparse.csgraph import maximum_bipartite_matching  # type: ignore
 
-from ..array_types import AssignmentPairIndices, IndexArray
+from ..array_types import AssignmentPairIndices
 from ..matrix import AssignmentMatrix
 from ..method import AssignmentSolverMethod
 from ..solver import AssignmentSolver
@@ -38,7 +39,7 @@ class MutualOptimalAssignmentSolver(AssignmentSolver):
         mask = matrix.create_mutual_optimal_mask()
 
         matched_columns = cast(
-            IndexArray,
+            IntegerArray,
             maximum_bipartite_matching(
                 csr_matrix(mask.astype(np.int8)),
                 perm_type="column",

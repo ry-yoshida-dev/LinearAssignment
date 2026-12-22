@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import IntegerArray, NumericArray
 
 from linear_assignment import AssignmentMatrix
-from linear_assignment.array_types import IndexArray, NumericArray
 
 
 def _index_permutations(pool_size: int, pick: int) -> list[tuple[int, ...]]:
@@ -42,8 +42,8 @@ def _collect_index_permutations(
 
 
 def assignment_index_pairs(
-    row_indices: IndexArray,
-    col_indices: IndexArray,
+    row_indices: IntegerArray,
+    col_indices: IntegerArray,
 ) -> set[tuple[int, int]]:
     """Convert solver output arrays into a set of integer index pairs."""
     rows = [int(value) for value in row_indices.tolist()]
@@ -52,8 +52,8 @@ def assignment_index_pairs(
 
 
 def assert_valid_assignment(
-    row_indices: IndexArray,
-    col_indices: IndexArray,
+    row_indices: IntegerArray,
+    col_indices: IntegerArray,
     num_rows: int,
     num_cols: int,
 ) -> None:
@@ -69,8 +69,8 @@ def assert_valid_assignment(
 
 def assignment_total(
     matrix: AssignmentMatrix,
-    row_indices: IndexArray,
-    col_indices: IndexArray,
+    row_indices: IntegerArray,
+    col_indices: IntegerArray,
 ) -> float:
     """Sum assigned cell values."""
     return float(np.sum(matrix.value[row_indices, col_indices]))
