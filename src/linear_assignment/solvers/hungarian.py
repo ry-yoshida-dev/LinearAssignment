@@ -1,6 +1,4 @@
-from typing import cast
-
-from scipy.optimize import linear_sum_assignment  # type: ignore
+from scipy.optimize import linear_sum_assignment
 
 from ..array_types import AssignmentPairIndices
 from ..matrix import AssignmentMatrix
@@ -32,11 +30,10 @@ class HungarianAssignmentSolver(AssignmentSolver):
         -------
             tuple: (row_indices, col_indices) representing the optimal assignment
         """
-        assignment = cast(
-            AssignmentPairIndices,
-            linear_sum_assignment(matrix.convert_cost_format().value),
+        row_indices, col_indices = linear_sum_assignment(
+            matrix.convert_cost_format().value
         )
-        return assignment
+        return row_indices, col_indices
 
     @property
     def method(self) -> AssignmentSolverMethod:
