@@ -14,7 +14,7 @@ class TestAssignmentMatrixCore:
     def test_valid_2d_matrix(self) -> None:
         matrix = AssignmentMatrix(
             value=np.array([[1.0, 2.0], [3.0, 4.0]]),
-            type=AssignmentValueType.COST,
+            value_type=AssignmentValueType.COST,
         )
         assert matrix.shape == (2, 2)
 
@@ -22,19 +22,26 @@ class TestAssignmentMatrixCore:
         with pytest.raises(ValueError, match="not 2D"):
             AssignmentMatrix(
                 value=np.array([1.0, 2.0, 3.0]),
-                type=AssignmentValueType.COST,
+                value_type=AssignmentValueType.COST,
             )
 
     def test_rejects_3d_array(self) -> None:
         with pytest.raises(ValueError, match="not 2D"):
             AssignmentMatrix(
                 value=np.ones((2, 2, 2)),
-                type=AssignmentValueType.COST,
+                value_type=AssignmentValueType.COST,
             )
 
     def test_accepts_integer_dtype(self) -> None:
         matrix = AssignmentMatrix(
             value=np.array([[1, 2], [3, 4]], dtype=np.int32),
-            type=AssignmentValueType.SCORE,
+            value_type=AssignmentValueType.SCORE,
         )
-        assert matrix.type is AssignmentValueType.SCORE
+        assert matrix.value_type is AssignmentValueType.SCORE
+
+    def test_rejects_value_type_given_by_string(self) -> None:
+        with pytest.raises(TypeError, match="value_type"):
+            AssignmentMatrix(
+                value=np.ones((2, 2)),
+                value_type="Cost",  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+            )

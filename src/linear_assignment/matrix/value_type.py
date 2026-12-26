@@ -1,3 +1,5 @@
+"""Preference direction of assignment matrix values."""
+
 from collections.abc import Callable
 from enum import Enum
 
@@ -8,8 +10,12 @@ class AssignmentValueType(Enum):
     """
     Preference direction of assignment matrix values.
 
-    COST: Lower values are better.
-    SCORE: Higher values are better.
+    Attributes
+    ----------
+    COST
+        Lower values are better.
+    SCORE
+        Higher values are better.
     """
 
     COST = "Cost"
@@ -19,16 +25,17 @@ class AssignmentValueType(Enum):
         self, threshold: float
     ) -> Callable[[NumericArray], BoolArray]:
         """
-        Create a threshold predicate function based on the assignment value type.
+        Create a predicate that tells whether values pass a threshold.
 
         Parameters
         ----------
-        threshold: float
-            The threshold value.
+        threshold : float
+            Threshold value.
 
         Returns
         -------
-        Callable: The condition function.
+        Callable[[NumericArray], BoolArray]
+            ``value <= threshold`` for ``COST``, ``value >= threshold`` for ``SCORE``.
         """
         match self:
             case AssignmentValueType.COST:

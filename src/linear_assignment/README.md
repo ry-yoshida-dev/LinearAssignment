@@ -2,15 +2,13 @@
 
 ## Overview
 
-Assignment matrices with cost/score semantics, an abstract solver interface, and an enum factory for the concrete solvers.
+Assignment matrices with cost/score semantics, the solvers that assign their rows to columns.
 
 ## Components
 
 | Component | Description |
 | --------- | ----------- |
-| [`matrix/`](./matrix/README.md) | `AssignmentMatrix` and its mixins and protocols |
-| [`array_types.py`](./array_types.py) | Numeric dtype alias and assignment index pair (`NumericDType`, `AssignmentPairIndices`) |
-| [`value_type.py`](./value_type.py) | `AssignmentValueType` enum (`COST` / `SCORE`) |
-| [`solver.py`](./solver.py) | `AssignmentSolver` abstract base |
-| [`method.py`](./method.py) | `AssignmentSolverMethod` enum and solver factory (`build()`) |
-| [`solvers/`](./solvers/README.md) | Concrete solver implementations |
+| [`matrix/`](./matrix/README.md) | `AssignmentMatrix`, its value type, index, ratio test result, and protocols |
+| [`algorithms/`](./algorithms/README.md) | `AssignmentSolver`, its method enum, and the concrete solvers |
+| [`pair_indices.py`](./pair_indices.py) | `AssignmentPairIndices`, the `(row_indices, column_indices)` every solver returns |
+| [`numeric_dtype.py`](./numeric_dtype.py) | `NumericDType`, the NumPy scalar types a matrix may hold |

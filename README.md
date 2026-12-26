@@ -2,7 +2,7 @@
 
 ## Overview
 
-`linear_assignment` solves bipartite assignment problems on cost or score matrices through one interface over several solvers. `AssignmentMatrix.type` selects whether lower (`COST`) or higher (`SCORE`) values are preferred, and every solver returns `(row_indices, col_indices)`.
+`linear_assignment` solves bipartite assignment problems on cost or score matrices through one interface over several solvers. `AssignmentMatrix.value_type` selects whether lower (`COST`) or higher (`SCORE`) values are preferred, and every solver returns `(row_indices, column_indices)`.
 
 | Method | Class | Characteristics |
 | ------ | ----- | --------------- |
@@ -34,9 +34,9 @@ matrix = AssignmentMatrix(
             [0.3, 0.2, 0.8],
         ]
     ),
-    type=AssignmentValueType.COST,
+    value_type=AssignmentValueType.COST,
 )
 
 solver = AssignmentSolverMethod.HUNGARIAN.build()
-row_indices, col_indices = solver.run_assignment(matrix)
+row_indices, column_indices = solver.run_assignment(matrix)
 ```

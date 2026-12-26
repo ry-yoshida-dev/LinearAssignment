@@ -17,10 +17,12 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "numpy",
-    "scipy",
-    "numba",
+    "numpy>=2.2",
+    "scipy>=1.15",
+    "numba>=0.61",
     "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
+    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@2d80f056935ae545f61230bdefd7dbf47382bf65",
+    "parameter-validator @ git+https://github.com/ry-yoshida-dev/ParameterValidator.git@21143f0b95d4d01dd8096bd77833de6ef384c52d",
 ]
 
 [project.urls]
@@ -29,6 +31,9 @@ Homepage = "https://github.com/ry-yoshida-dev/LinearAssignment"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+linear_assignment = ["py.typed", "config/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -55,6 +60,7 @@ strict = true
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
+    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@96b0b584648362812e3e9eb847f93c3fbbb1a67f",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.3",
@@ -67,7 +73,7 @@ exclude-newer = "7 days"
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "D"]
+select = ["E", "F", "W", "I", "UP", "B", "D", "ANN", "ISC001", "ISC002", "PGH003"]
 # Only public classes, methods, and functions need docstrings, and multi-line ones are the local style.
 ignore = ["E501", "D100", "D104", "D105", "D200"]
 
@@ -75,4 +81,4 @@ ignore = ["E501", "D100", "D104", "D105", "D200"]
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["D"]
+"tests/**" = ["D"]

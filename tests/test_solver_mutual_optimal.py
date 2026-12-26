@@ -8,8 +8,8 @@ from linear_assignment import (
     AssignmentMatrix,
     AssignmentSolverMethod,
     AssignmentValueType,
+    MutualOptimalAssignmentSolver,
 )
-from linear_assignment.solvers import MutualOptimalAssignmentSolver
 from tests.helpers import assert_valid_assignment, assignment_index_pairs
 
 
@@ -21,9 +21,9 @@ class TestMutualOptimalAssignmentSolver:
         mutual_optimal_solver: MutualOptimalAssignmentSolver,
         mutual_optimal_cost_matrix: AssignmentMatrix,
     ) -> None:
-        rows, cols = mutual_optimal_solver.run_assignment(mutual_optimal_cost_matrix)
-        assert_valid_assignment(rows, cols, *mutual_optimal_cost_matrix.shape)
-        assert assignment_index_pairs(rows, cols) == {(0, 0), (1, 1)}
+        rows, columns = mutual_optimal_solver.run_assignment(mutual_optimal_cost_matrix)
+        assert_valid_assignment(rows, columns, *mutual_optimal_cost_matrix.shape)
+        assert assignment_index_pairs(rows, columns) == {(0, 0), (1, 1)}
 
     def test_global_minimum_is_always_mutual_optimal(
         self,
@@ -37,16 +37,16 @@ class TestMutualOptimalAssignmentSolver:
                     [7.0, 4.0, 6.0],
                 ]
             ),
-            type=AssignmentValueType.COST,
+            value_type=AssignmentValueType.COST,
         )
         mask = matrix.create_mutual_optimal_mask()
         assert mask.any()
         global_min_pos = np.unravel_index(matrix.value.argmin(), matrix.value.shape)
         assert mask[global_min_pos]
 
-        rows, cols = mutual_optimal_solver.run_assignment(matrix)
-        assert_valid_assignment(rows, cols, *matrix.shape)
-        for row, col in zip(rows, cols, strict=True):
+        rows, columns = mutual_optimal_solver.run_assignment(matrix)
+        assert_valid_assignment(rows, columns, *matrix.shape)
+        for row, col in zip(rows, columns, strict=True):
             assert mask[row, col]
 
     def test_partial_mutual_optimal_matching(
@@ -61,12 +61,12 @@ class TestMutualOptimalAssignmentSolver:
                     [5.0, 4.0, 3.0],
                 ]
             ),
-            type=AssignmentValueType.COST,
+            value_type=AssignmentValueType.COST,
         )
-        rows, cols = mutual_optimal_solver.run_assignment(matrix)
-        assert_valid_assignment(rows, cols, *matrix.shape)
+        rows, columns = mutual_optimal_solver.run_assignment(matrix)
+        assert_valid_assignment(rows, columns, *matrix.shape)
         mask = matrix.create_mutual_optimal_mask()
-        for row, col in zip(rows, cols, strict=True):
+        for row, col in zip(rows, columns, strict=True):
             assert mask[row, col]
 
     def test_score_matrix(
@@ -75,10 +75,10 @@ class TestMutualOptimalAssignmentSolver:
     ) -> None:
         matrix = AssignmentMatrix(
             value=np.array([[9.0, 1.0], [2.0, 8.0]]),
-            type=AssignmentValueType.SCORE,
+            value_type=AssignmentValueType.SCORE,
         )
-        rows, cols = mutual_optimal_solver.run_assignment(matrix)
-        assert assignment_index_pairs(rows, cols) == {(0, 0), (1, 1)}
+        rows, columns = mutual_optimal_solver.run_assignment(matrix)
+        assert assignment_index_pairs(rows, columns) == {(0, 0), (1, 1)}
 
     def test_method_property(
         self,

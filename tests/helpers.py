@@ -43,52 +43,52 @@ def _collect_index_permutations(
 
 def assignment_index_pairs(
     row_indices: IntegerArray,
-    col_indices: IntegerArray,
+    column_indices: IntegerArray,
 ) -> set[tuple[int, int]]:
     """Convert solver output arrays into a set of integer index pairs."""
     rows = [int(value) for value in row_indices.tolist()]
-    cols = [int(value) for value in col_indices.tolist()]
-    return set(zip(rows, cols, strict=True))
+    columns = [int(value) for value in column_indices.tolist()]
+    return set(zip(rows, columns, strict=True))
 
 
 def assert_valid_assignment(
     row_indices: IntegerArray,
-    col_indices: IntegerArray,
-    num_rows: int,
-    num_cols: int,
+    column_indices: IntegerArray,
+    row_count: int,
+    column_count: int,
 ) -> None:
     """Verify assignment indices are in bounds and conflict-free."""
-    assert row_indices.shape == col_indices.shape
+    assert row_indices.shape == column_indices.shape
     # numpy's stubs leave an np.unique overload partially unknown.
     assert len(np.unique(row_indices)) == len(row_indices)  # pyright: ignore[reportUnknownMemberType]
-    assert len(np.unique(col_indices)) == len(col_indices)  # pyright: ignore[reportUnknownMemberType]
-    assert ((row_indices >= 0) & (row_indices < num_rows)).all()
-    assert ((col_indices >= 0) & (col_indices < num_cols)).all()
-    assert len(row_indices) <= min(num_rows, num_cols)
+    assert len(np.unique(column_indices)) == len(column_indices)  # pyright: ignore[reportUnknownMemberType]
+    assert ((row_indices >= 0) & (row_indices < row_count)).all()
+    assert ((column_indices >= 0) & (column_indices < column_count)).all()
+    assert len(row_indices) <= min(row_count, column_count)
 
 
 def assignment_total(
     matrix: AssignmentMatrix,
     row_indices: IntegerArray,
-    col_indices: IntegerArray,
+    column_indices: IntegerArray,
 ) -> float:
     """Sum assigned cell values."""
-    return float(np.sum(matrix.value[row_indices, col_indices]))
+    return float(np.sum(matrix.value[row_indices, column_indices]))
 
 
 def brute_force_optimal_cost(cost_matrix: NumericArray) -> float:
     """Exhaustive minimum total cost for small matrices."""
-    num_rows, num_cols = cost_matrix.shape
-    match_count = min(num_rows, num_cols)
+    row_count, column_count = cost_matrix.shape
+    match_count = min(row_count, column_count)
     best_cost = float("inf")
 
-    if num_rows <= num_cols:
-        for col_perm in _index_permutations(num_cols, match_count):
-            cost = sum(cost_matrix[i, col_perm[i]] for i in range(num_rows))
+    if row_count <= column_count:
+        for column_permutation in _index_permutations(column_count, match_count):
+            cost = sum(cost_matrix[i, column_permutation[i]] for i in range(row_count))
             best_cost = min(best_cost, cost)
     else:
-        for row_perm in _index_permutations(num_rows, match_count):
-            cost = sum(cost_matrix[row_perm[j], j] for j in range(num_cols))
+        for row_permutation in _index_permutations(row_count, match_count):
+            cost = sum(cost_matrix[row_permutation[j], j] for j in range(column_count))
             best_cost = min(best_cost, cost)
 
     return best_cost
@@ -96,17 +96,21 @@ def brute_force_optimal_cost(cost_matrix: NumericArray) -> float:
 
 def brute_force_optimal_score(score_matrix: NumericArray) -> float:
     """Exhaustive maximum total score for small matrices."""
-    num_rows, num_cols = score_matrix.shape
-    match_count = min(num_rows, num_cols)
+    row_count, column_count = score_matrix.shape
+    match_count = min(row_count, column_count)
     best_score = float("-inf")
 
-    if num_rows <= num_cols:
-        for col_perm in _index_permutations(num_cols, match_count):
-            score = sum(score_matrix[i, col_perm[i]] for i in range(num_rows))
+    if row_count <= column_count:
+        for column_permutation in _index_permutations(column_count, match_count):
+            score = sum(
+                score_matrix[i, column_permutation[i]] for i in range(row_count)
+            )
             best_score = max(best_score, score)
     else:
-        for row_perm in _index_permutations(num_rows, match_count):
-            score = sum(score_matrix[row_perm[j], j] for j in range(num_cols))
+        for row_permutation in _index_permutations(row_count, match_count):
+            score = sum(
+                score_matrix[row_permutation[j], j] for j in range(column_count)
+            )
             best_score = max(best_score, score)
 
     return best_score

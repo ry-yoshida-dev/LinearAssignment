@@ -1,19 +1,40 @@
+"""Linear assignment on cost or score matrices through interchangeable solvers."""
+
 from array_type import BoolArray, IntegerArray, NumericArray
 
-from .array_types import AssignmentPairIndices, NumericDType
-from .matrix import AssignmentMatrix
-from .method import AssignmentSolverMethod
-from .solver import AssignmentSolver
-from .value_type import AssignmentValueType
+from .algorithms import (
+    AssignmentSolver,
+    AssignmentSolverMethod,
+    GreedyAssignmentSolver,
+    HungarianAssignmentSolver,
+    MutualOptimalAssignmentSolver,
+)
+from .matrix import (
+    AssignmentMatrix,
+    AssignmentMatrixBacking,
+    AssignmentMatrixStatistics,
+    AssignmentValueType,
+    MatrixIndex,
+    RatioTestResult,
+)
+from .numeric_dtype import NumericDType
+from .pair_indices import AssignmentPairIndices
 
 __all__ = [
+    "AssignmentMatrix",
+    "AssignmentMatrixBacking",
+    "AssignmentMatrixStatistics",
+    "AssignmentPairIndices",
     "AssignmentSolver",
     "AssignmentSolverMethod",
     "AssignmentValueType",
-    "AssignmentMatrix",
-    "AssignmentPairIndices",
     "BoolArray",
+    "GreedyAssignmentSolver",
+    "HungarianAssignmentSolver",
     "IntegerArray",
+    "MatrixIndex",
+    "MutualOptimalAssignmentSolver",
     "NumericArray",
     "NumericDType",
+    "RatioTestResult",
 ]

@@ -5,8 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from linear_assignment import AssignmentMatrix, AssignmentValueType
-from linear_assignment.solvers import (
+from linear_assignment import (
+    AssignmentMatrix,
+    AssignmentValueType,
     GreedyAssignmentSolver,
     HungarianAssignmentSolver,
     MutualOptimalAssignmentSolver,
@@ -24,7 +25,7 @@ def cost_matrix_3x3() -> AssignmentMatrix:
                 [7.0, 8.0, 1.0],
             ]
         ),
-        type=AssignmentValueType.COST,
+        value_type=AssignmentValueType.COST,
     )
 
 
@@ -38,7 +39,7 @@ def score_matrix_2x3() -> AssignmentMatrix:
                 [0.3, 0.2, 0.8],
             ]
         ),
-        type=AssignmentValueType.SCORE,
+        value_type=AssignmentValueType.SCORE,
     )
 
 
@@ -52,7 +53,7 @@ def mutual_optimal_cost_matrix() -> AssignmentMatrix:
                 [8.0, 2.0],
             ]
         ),
-        type=AssignmentValueType.COST,
+        value_type=AssignmentValueType.COST,
     )
 
 
