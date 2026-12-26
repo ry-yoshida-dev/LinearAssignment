@@ -1,4 +1,4 @@
-"""Tests for AssignmentMatrix property mixin."""
+"""Tests for AssignmentMatrix properties."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ class TestAssignmentMatrixProperty:
                     [4.0, 2.0, 6.0],
                 ]
             ),
-            type=AssignmentValueType.COST,
+            value_type=AssignmentValueType.COST,
         )
 
     def test_shape(self, sample: AssignmentMatrix) -> None:
@@ -45,7 +45,7 @@ class TestAssignmentMatrixProperty:
     def test_best_worst_value_score(self) -> None:
         matrix = AssignmentMatrix(
             value=np.array([[1.0, 5.0], [4.0, 2.0]]),
-            type=AssignmentValueType.SCORE,
+            value_type=AssignmentValueType.SCORE,
         )
         assert matrix.best_value == 5.0
         assert matrix.worst_value == 1.0
@@ -53,7 +53,7 @@ class TestAssignmentMatrixProperty:
     def test_shape_raises_for_invalid_ndim(self) -> None:
         matrix = AssignmentMatrix(
             value=np.array([[1.0, 2.0]]),
-            type=AssignmentValueType.COST,
+            value_type=AssignmentValueType.COST,
         )
         matrix.value = cast(NumericArray, np.array([1.0, 2.0]))
         with pytest.raises(ValueError, match="not 2D"):

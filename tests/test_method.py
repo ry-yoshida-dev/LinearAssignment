@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from linear_assignment import AssignmentSolverMethod
-from linear_assignment.solvers import (
+from linear_assignment import (
+    AssignmentSolverMethod,
     GreedyAssignmentSolver,
     HungarianAssignmentSolver,
     MutualOptimalAssignmentSolver,

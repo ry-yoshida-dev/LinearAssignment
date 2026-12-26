@@ -13,4 +13,4 @@ class TestPublicExports:
             assert hasattr(linear_assignment, name)
 
     def test_all_length(self) -> None:
-        assert len(linear_assignment.__all__) == 9
+        assert len(linear_assignment.__all__) == 17
