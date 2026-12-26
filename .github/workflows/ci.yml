@@ -26,3 +26,20 @@ jobs:
       - run: uv run --no-sync mypy
       - run: uv run --no-sync basedpyright src tests
       - run: uv run --no-sync pytest
+  minimum-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv venv --python 3.12
+      # DictConfigHandler requires DataclassInitializer without a revision, which conflicts with the pinned runtime dependency.
+      - run: echo "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@2d80f056935ae545f61230bdefd7dbf47382bf65" > "$RUNNER_TEMP/overrides.txt"
+      - run: >-
+          uv pip install --overrides "$RUNNER_TEMP/overrides.txt"
+          --editable .
+          "numpy==2.2.*"
+          "scipy==1.15.*"
+          "numba==0.61.*"
+          pytest
+          "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@96b0b584648362812e3e9eb847f93c3fbbb1a67f"
+      - run: .venv/bin/python -m pytest
