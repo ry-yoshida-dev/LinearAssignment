@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:11:55.781029Z"
+exclude-newer = "2026-12-19T12:11:56.029766Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -250,7 +250,7 @@ wheels = [
 
 [[package]]
 name = "linear-assignment"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
