@@ -1,13 +1,9 @@
 """Mutual-optimal assignment solver."""
 
-from typing import cast
-
 import numpy as np
 from array_type import IntegerArray
-from scipy.sparse import csr_matrix  # type: ignore[import-untyped]
-from scipy.sparse.csgraph import (  # type: ignore[import-untyped]
-    maximum_bipartite_matching,  # pyright: ignore[reportUnknownVariableType]
-)
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import maximum_bipartite_matching
 
 from ...matrix import AssignmentMatrix
 from ...pair_indices import AssignmentPairIndices
@@ -24,12 +20,9 @@ class MutualOptimalAssignmentSolver(AssignmentSolver):
 
     def _run(self, matrix: AssignmentMatrix) -> AssignmentPairIndices:
         mask = matrix.create_mutual_optimal_mask()
-        matched_columns = cast(
-            IntegerArray,
-            maximum_bipartite_matching(
-                csr_matrix(mask.astype(np.int8)),
-                perm_type="column",
-            ),
+        matched_columns: IntegerArray = maximum_bipartite_matching(
+            csr_matrix(mask.astype(np.int8)),
+            perm_type="column",
         )
         row_indices = (matched_columns != -1).nonzero()[0].astype(np.int64)
         column_indices = matched_columns[row_indices].astype(np.int64)
