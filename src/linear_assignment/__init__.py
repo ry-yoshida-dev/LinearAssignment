@@ -4,6 +4,7 @@ from array_type import BoolArray, IntegerArray, NumericArray
 
 from .algorithms import (
     AssignmentSolver,
+    AssignmentSolverConfig,
     AssignmentSolverMethod,
     GreedyAssignmentSolver,
     HungarianAssignmentSolver,
@@ -26,6 +27,7 @@ __all__ = [
     "AssignmentMatrixStatistics",
     "AssignmentPairIndices",
     "AssignmentSolver",
+    "AssignmentSolverConfig",
     "AssignmentSolverMethod",
     "AssignmentValueType",
     "BoolArray",
