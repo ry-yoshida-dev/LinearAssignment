@@ -6,12 +6,12 @@ from typing import Protocol
 
 from array_type import NumericArray
 
-from ...value_type import AssignmentValueType
+from ..value_type import AssignmentValueType
 
 
 class AssignmentMatrixBacking(Protocol):
     """
-    Minimum backing store required by matrix mixins and ``AssignmentMatrix``.
+    Minimum backing store of an assignment matrix.
 
     Implemented by :class:`~linear_assignment.matrix.core.AssignmentMatrix`.
 
@@ -19,9 +19,9 @@ class AssignmentMatrixBacking(Protocol):
     ----------
     value : NumericArray
         Two-dimensional assignment matrix.
-    type : AssignmentValueType
-        Whether lower (COST) or higher (SCORE) values are preferred.
+    value_type : AssignmentValueType
+        Whether lower (``COST``) or higher (``SCORE``) values are preferred.
     """
 
     value: NumericArray
-    type: AssignmentValueType
+    value_type: AssignmentValueType

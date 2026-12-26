@@ -1,3 +1,7 @@
+"""Assignment solver methods."""
+
+from __future__ import annotations
+
 from enum import Enum
 from typing import TYPE_CHECKING
 
@@ -7,20 +11,23 @@ if TYPE_CHECKING:
 
 class AssignmentSolverMethod(Enum):
     """
-    AssignmentSolverMethod is the method of the assignment solver.
+    Algorithm that solves an assignment problem.
 
     Attributes
     ----------
-    HUNGARIAN: Uses the Hungarian algorithm for optimal assignment.
-    MUTUAL_OPTIMAL: Uses the mutual optimal matching.
-    GREEDY: Uses a greedy approach for assignment.
+    HUNGARIAN
+        Global optimum through the Hungarian algorithm.
+    MUTUAL_OPTIMAL
+        Only pairs that are the best of both their row and their column.
+    GREEDY
+        Best available pairs first, skipping used rows and columns.
     """
 
     HUNGARIAN = "Hungarian"
     MUTUAL_OPTIMAL = "MutualOptimal"
     GREEDY = "Greedy"
 
-    def build(self) -> "AssignmentSolver":
+    def build(self) -> AssignmentSolver:
         """
         Create the solver that implements this method.
 

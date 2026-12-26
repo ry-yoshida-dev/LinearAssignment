@@ -1,4 +1,4 @@
-"""Tests for AssignmentMatrix dunder-method mixin."""
+"""Tests for AssignmentMatrix indexing, arithmetic, and string form."""
 
 from __future__ import annotations
 
@@ -15,14 +15,14 @@ class TestAssignmentMatrixSpecial:
     def matrix_a(self) -> AssignmentMatrix:
         return AssignmentMatrix(
             value=np.array([[1.0, 2.0], [3.0, 4.0]]),
-            type=AssignmentValueType.COST,
+            value_type=AssignmentValueType.COST,
         )
 
     @pytest.fixture
     def matrix_b(self) -> AssignmentMatrix:
         return AssignmentMatrix(
             value=np.array([[10.0, 20.0], [30.0, 40.0]]),
-            type=AssignmentValueType.COST,
+            value_type=AssignmentValueType.COST,
         )
 
     def test_getitem_scalar(self, matrix_a: AssignmentMatrix) -> None:
@@ -39,12 +39,12 @@ class TestAssignmentMatrixSpecial:
     def test_add(self, matrix_a: AssignmentMatrix, matrix_b: AssignmentMatrix) -> None:
         result = matrix_a + matrix_b
         np.testing.assert_array_equal(result.value, matrix_a.value + matrix_b.value)
-        assert result.type is AssignmentValueType.COST
+        assert result.value_type is AssignmentValueType.COST
 
     def test_mul(self, matrix_a: AssignmentMatrix, matrix_b: AssignmentMatrix) -> None:
         result = matrix_a * matrix_b
         np.testing.assert_array_equal(result.value, matrix_a.value * matrix_b.value)
-        assert result.type is AssignmentValueType.COST
+        assert result.value_type is AssignmentValueType.COST
 
     def test_str_contains_shape(self, matrix_a: AssignmentMatrix) -> None:
         rendered = str(matrix_a)
