@@ -28,8 +28,10 @@ class AssignmentSolver(ABC):
         Returns
         -------
         AssignmentPairIndices
-            ``(row_indices, column_indices)`` of the assigned pairs.
+            ``(row_indices, column_indices)`` of the assigned pairs, none for a matrix without rows or columns.
         """
+        if 0 in matrix.shape:
+            return np.empty(0, dtype=np.int64), np.empty(0, dtype=np.int64)
         if matrix.shape == (1, 1):
             return np.array([0], dtype=np.int64), np.array([0], dtype=np.int64)
         return self._run(matrix)
