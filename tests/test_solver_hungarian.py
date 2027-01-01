@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from array_type import IntegerArray
 
 from linear_assignment import (
     AssignmentMatrix,
@@ -87,6 +88,57 @@ class TestHungarianAssignmentSolver:
         )
         rows, columns = hungarian_solver.run_assignment(matrix)
         assert len(rows) == len(columns) == 0
+
+    @pytest.mark.parametrize(
+        ("value", "value_type"),
+        [
+            (np.array([[0, 9], [8, 9]], dtype=np.uint8), AssignmentValueType.SCORE),
+            (
+                np.array([[-128, 0], [0, 0]], dtype=np.int8),
+                AssignmentValueType.SCORE,
+            ),
+            # As doubles, these neighbors are one number.
+            (
+                np.array([[2**60 + 1, 2**60], [2**60, 2**60]], dtype=np.int64),
+                AssignmentValueType.COST,
+            ),
+            (
+                np.array([[2**64 - 2, 2**64 - 1], [2**64 - 1, 7]], dtype=np.uint64),
+                AssignmentValueType.SCORE,
+            ),
+        ],
+    )
+    def test_integers_are_compared_exactly(
+        self,
+        hungarian_solver: HungarianAssignmentSolver,
+        value: IntegerArray,
+        value_type: AssignmentValueType,
+    ) -> None:
+        # The other diagonal is better in each of them.
+        matrix = AssignmentMatrix(value=value, value_type=value_type)
+        rows, columns = hungarian_solver.run_assignment(matrix)
+        assert assignment_index_pairs(rows, columns) == {(0, 1), (1, 0)}
+
+    @pytest.mark.parametrize("shape", [(3, 4), (4, 3)])
+    @pytest.mark.parametrize("value_type", list(AssignmentValueType))
+    def test_integer_rectangles_are_optimal(
+        self,
+        hungarian_solver: HungarianAssignmentSolver,
+        shape: tuple[int, int],
+        value_type: AssignmentValueType,
+    ) -> None:
+        generator = np.random.default_rng(0)
+        for _ in range(20):
+            value = generator.integers(-128, 128, size=shape, dtype=np.int8)
+            matrix = AssignmentMatrix(value=value, value_type=value_type)
+            rows, columns = hungarian_solver.run_assignment(matrix)
+            wide = value.astype(np.float64)
+            expected = (
+                brute_force_optimal_cost(wide)
+                if value_type is AssignmentValueType.COST
+                else brute_force_optimal_score(wide)
+            )
+            assert wide[rows, columns].sum() == expected
 
     def test_method_property(
         self,
