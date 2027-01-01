@@ -80,6 +80,31 @@ class TestMutualOptimalAssignmentSolver:
         rows, columns = mutual_optimal_solver.run_assignment(matrix)
         assert assignment_index_pairs(rows, columns) == {(0, 0), (1, 1)}
 
+    def test_row_without_a_mutual_best_stays_unmatched(
+        self,
+        mutual_optimal_solver: MutualOptimalAssignmentSolver,
+    ) -> None:
+        # Row 1 prefers column 1, which prefers row 2; row 0 and column 3 prefer each other.
+        matrix = AssignmentMatrix(
+            value=np.array(
+                [[5.0, 9.0, 8.0, 1.0], [7.0, 3.0, 6.0, 5.0], [4.0, 2.0, 7.0, 6.0]]
+            ),
+            value_type=AssignmentValueType.COST,
+        )
+        rows, columns = mutual_optimal_solver.run_assignment(matrix)
+        assert assignment_index_pairs(rows, columns) == {(0, 3), (2, 1)}
+
+    def test_ties_still_use_each_row_and_column_once(
+        self,
+        mutual_optimal_solver: MutualOptimalAssignmentSolver,
+    ) -> None:
+        matrix = AssignmentMatrix(
+            value=np.ones((3, 2)), value_type=AssignmentValueType.SCORE
+        )
+        rows, columns = mutual_optimal_solver.run_assignment(matrix)
+        assert_valid_assignment(rows, columns, 3, 2)
+        assert len(rows) == 2
+
     def test_method_property(
         self,
         mutual_optimal_solver: MutualOptimalAssignmentSolver,

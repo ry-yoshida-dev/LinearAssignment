@@ -51,6 +51,19 @@ class TestMutualOptimalMask:
         expected = np.array([[True, False], [False, True]])
         np.testing.assert_array_equal(mask, expected)
 
+    @pytest.mark.parametrize("value_type", list(AssignmentValueType))
+    def test_mask_of_a_rectangular_matrix(
+        self, value_type: AssignmentValueType
+    ) -> None:
+        cost = np.array([[5.0, 9.0, 1.0], [7.0, 3.0, 2.0]])
+        matrix = AssignmentMatrix(
+            value=cost if value_type is AssignmentValueType.COST else -cost,
+            value_type=value_type,
+        )
+        # Row 1 and column 2 would pair, but column 2 prefers row 0.
+        expected = np.array([[False, False, True], [False, False, False]])
+        np.testing.assert_array_equal(matrix.create_mutual_optimal_mask(), expected)
+
     def test_filter_suboptimal_pair(self) -> None:
         matrix = AssignmentMatrix(
             value=np.array([[1.0, 9.0], [8.0, 2.0]]),
@@ -89,6 +102,38 @@ class TestRatioTest:
         assert closest.shape == (2,)
         assert ratios.shape == (2,)
         np.testing.assert_array_equal(closest, np.array([1.0, 2.0]))
+
+    def test_ratios_compare_the_best_two_costs(
+        self, cost_matrix: AssignmentMatrix
+    ) -> None:
+        by_column = cost_matrix.ratio_test()
+        np.testing.assert_array_equal(by_column.best_values, [1.0, 2.0, 3.0])
+        np.testing.assert_allclose(by_column.ratios, [1 / 4, 2 / 5, 3 / 6])
+        by_row = cost_matrix.ratio_test(axis=1)
+        np.testing.assert_allclose(by_row.ratios, [1 / 3, 2 / 4])
+
+    def test_ratios_compare_the_best_two_scores(self) -> None:
+        matrix = AssignmentMatrix(
+            value=np.array([[1.0, 5.0, 3.0], [4.0, 2.0, 6.0]]),
+            value_type=AssignmentValueType.SCORE,
+        )
+        by_column = matrix.ratio_test(axis=0)
+        np.testing.assert_allclose(by_column.ratios, [1 / 4, 2 / 5, 3 / 6])
+        by_row = matrix.ratio_test(axis=1)
+        np.testing.assert_array_equal(by_row.best_values, [5.0, 6.0])
+        np.testing.assert_allclose(by_row.ratios, [3 / 5, 4 / 6])
+
+    def test_equal_best_values_give_one_even_at_zero(self) -> None:
+        for value_type in AssignmentValueType:
+            matrix = AssignmentMatrix(value=np.zeros((2, 2)), value_type=value_type)
+            np.testing.assert_array_equal(matrix.ratio_test().ratios, [1.0, 1.0])
+
+    def test_match_without_a_rival_is_distinctive(self) -> None:
+        for value_type in AssignmentValueType:
+            matrix = AssignmentMatrix(
+                value=np.array([[1.0, 2.0]]), value_type=value_type
+            )
+            np.testing.assert_allclose(matrix.ratio_test(axis=0).ratios, 0, atol=1e-9)
 
     def test_axis_0_score(self) -> None:
         matrix = AssignmentMatrix(
@@ -166,6 +211,18 @@ class TestThresholdFiltering:
         np.testing.assert_array_equal(filtered_rows, np.array([0, 1]))
         np.testing.assert_array_equal(filtered_columns, np.array([0, 1]))
 
+    def test_filter_single_assignment(self) -> None:
+        matrix = AssignmentMatrix(
+            value=np.array([[1.0, 5.0]]), value_type=AssignmentValueType.SCORE
+        )
+        for column, count in ((0, 0), (1, 1)):
+            rows, columns = matrix.filter_assignment_by_threshold(
+                np.array([0], dtype=np.int64),
+                np.array([column], dtype=np.int64),
+                threshold=3.0,
+            )
+            assert len(rows) == len(columns) == count
+
     def test_filter_assignment_empty_input(self) -> None:
         matrix = AssignmentMatrix(
             value=np.array([[1.0, 2.0]]),
@@ -212,6 +269,24 @@ class TestBidirectionalSoftmax:
             score.compute_bidirectional_softmax(temperature=0.5),
             cost.compute_bidirectional_softmax(temperature=0.5),
         )
+
+    def test_is_the_product_of_both_softmaxes(self) -> None:
+        # Exponentials of the scores are whole numbers: rows sum to 4 and 12, columns to 3, 6 and 7.
+        weights = np.array([[1.0, 2.0, 1.0], [2.0, 4.0, 6.0]])
+        matrix = AssignmentMatrix(
+            value=2.0 * np.log(weights), value_type=AssignmentValueType.SCORE
+        )
+        expected = weights**2 / np.outer([4, 12], [3, 6, 7])
+        np.testing.assert_allclose(
+            matrix.compute_bidirectional_softmax(temperature=2.0), expected
+        )
+
+    def test_large_values_do_not_overflow(self) -> None:
+        matrix = AssignmentMatrix(
+            value=np.array([[1e5, 0.0], [0.0, 1e5]]),
+            value_type=AssignmentValueType.SCORE,
+        )
+        np.testing.assert_allclose(matrix.compute_bidirectional_softmax(), np.eye(2))
 
     def test_rejects_non_positive_temperature(self) -> None:
         matrix = AssignmentMatrix(
