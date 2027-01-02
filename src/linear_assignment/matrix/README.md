@@ -10,6 +10,7 @@
 | --------- | ----------- |
 | [`core.py`](./core.py) | `AssignmentMatrix` dataclass |
 | [`value_type.py`](./value_type.py) | `AssignmentValueType` enum (`COST` / `SCORE`) and its threshold predicates |
+| [`best_distance.py`](./best_distance.py) | `BestDistance`, how much worse entries are than the best of their row or column |
 | [`index.py`](./index.py) | `MatrixIndex`, the NumPy index accepted by `AssignmentMatrix[...]` |
 | [`ratio_test.py`](./ratio_test.py) | `RatioTestResult`, the best values and ratios of a ratio test |
 | [`protocols/`](./protocols/README.md) | `AssignmentMatrixBacking` and `AssignmentMatrixStatistics` protocols |

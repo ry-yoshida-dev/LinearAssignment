@@ -10,6 +10,7 @@ from array_type import BoolArray, IntegerArray, NumericArray
 from parameter_validator import ParameterValidator
 
 from ..pair_indices import AssignmentPairIndices
+from .best_distance import BestDistance
 from .index import MatrixIndex
 from .ratio_test import RatioTestResult
 from .value_type import AssignmentValueType
@@ -144,6 +145,8 @@ class AssignmentMatrix:
         """
         Convert the matrix to cost format.
 
+        The type of the entries stays, except for integers it cannot hold negated: unsigned ones, and the lowest of a signed type. They become ``int64``, or ``float64`` if that is too narrow as well.
+
         Returns
         -------
         AssignmentMatrix
@@ -154,9 +157,21 @@ class AssignmentMatrix:
                 return self
             case AssignmentValueType.SCORE:
                 return AssignmentMatrix(
-                    value=-self.value,
+                    value=self._negated(),
                     value_type=AssignmentValueType.COST,
                 )
+
+    def _negated(self) -> NumericArray:
+        if not np.issubdtype(self.value.dtype, np.integer):
+            return -self.value
+        # As Python integers, which have no limits.
+        lowest = int(self.value.min(initial=0))
+        highest = int(self.value.max(initial=0))
+        for dtype in (self.value.dtype, np.dtype(np.int64)):
+            limits = np.iinfo(dtype.name)
+            if limits.min <= -highest and -lowest <= limits.max:
+                return -self.value.astype(dtype)
+        return -self.value.astype(np.float64)
 
     def filter_suboptimal_pair(self, replace_value: float) -> None:
         """
@@ -337,7 +352,7 @@ class AssignmentMatrix:
         """
         Multiply the row-wise and the column-wise temperature-scaled softmax.
 
-        Costs are negated first so that preferred entries get high probabilities.
+        Preferred entries get high probabilities, whether they are low costs or high scores.
 
         Parameters
         ----------
@@ -360,20 +375,12 @@ class AssignmentMatrix:
         if temperature <= 0:
             raise ValueError(f"temperature must be positive, got {temperature}")
 
-        match self.value_type:
-            case AssignmentValueType.COST:
-                score_matrix = -self.value
-            case AssignmentValueType.SCORE:
-                score_matrix = self.value
-
-        row_exp = np.exp(
-            (score_matrix - score_matrix.max(axis=1, keepdims=True)) / temperature
-        )
+        row_distance = BestDistance.compute(self.value, self.value_type, axis=1)
+        row_exp = np.exp(-(row_distance / temperature))
         row_softmax = row_exp / np.sum(row_exp, axis=1, keepdims=True)
 
-        column_exp = np.exp(
-            (score_matrix - score_matrix.max(axis=0, keepdims=True)) / temperature
-        )
+        column_distance = BestDistance.compute(self.value, self.value_type, axis=0)
+        column_exp = np.exp(-(column_distance / temperature))
         column_softmax = column_exp / np.sum(column_exp, axis=0, keepdims=True)
 
         bidirectional_softmax: NumericArray = row_softmax * column_softmax
